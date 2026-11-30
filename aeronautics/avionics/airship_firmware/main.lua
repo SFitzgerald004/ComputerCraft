@@ -91,6 +91,7 @@ local function mode(switch, rising)
             return
         end
 
+
         state.hoverRPM = hardware.findHoverRPM(state.balloon_lift, state.pressure, state.constant)
         hardware.setRPM(state.hoverRPM)
         state.cmdRPM = state.hoverRPM
@@ -134,6 +135,12 @@ while true do
     print("state.hz: " .. state.hz)
     print("state.dt: " .. state.dt)
     print("state.mode: " .. state.mode)
+    print("========== HOVER SETTERS ==========")
+    print("state.balloon_lift: " .. state.balloon_lift)
+    print("state.pressure: " .. state.pressure)
+    print("state.constant: " .. state.constant)
+    print("state.hoverRPM: " .. state.hoverRPM)
+    print("state.cmdRPM: " .. state.cmdRPM)
 
     -- reset last armed position
     last_switch = armed
