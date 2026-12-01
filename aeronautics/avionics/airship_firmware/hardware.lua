@@ -129,7 +129,7 @@ function hardware.findHoverRPM(balloon_lift, air_pressure, constant)
 
     -- this prevents the constant setter from being set to inf
     if result == math.huge then
-        result = 0
+        result = 1
     end
 
     return result
