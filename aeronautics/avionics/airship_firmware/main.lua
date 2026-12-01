@@ -111,7 +111,7 @@ local function mode(switch, rising)
         if state.balloon_lift > 700 then
             hardware.setRPM(-state.hoverRPM) -- this sets the actual speed, needs to stay negative for correct direction
         else
-            hardware.setRPM(-1)
+            hardware.setRPM(-5)
         end
 
         state.cmdRPM = state.hoverRPM

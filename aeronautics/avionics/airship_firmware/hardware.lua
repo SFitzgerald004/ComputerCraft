@@ -113,7 +113,8 @@ Notes:
 -- dynamic hover constant computation
 function hardware.calibrateThrustConstant(balloon_lift, air_pressure, rpm)
     local ship_weight = MASS * GRAVITY
-    local result = (ship_weight - balloon_lift) / (math.abs(rpm) * air_pressure)
+    -- local result = (ship_weight - balloon_lift) / (math.abs(rpm) * air_pressure)
+    local result = balloon_lift / (math.abs(rpm) * air_pressure)
     
     -- this prevents the constant setter from being set to inf
     if result == math.huge then
@@ -125,7 +126,8 @@ end
 
 function hardware.findHoverRPM(balloon_lift, air_pressure, constant)
     local ship_weight = MASS * GRAVITY
-    local result = (ship_weight - balloon_lift) / (constant * air_pressure)
+    -- local result = (ship_weight - balloon_lift) / (constant * air_pressure)
+    local result = balloon_lift / (constant * air_pressure)
 
     -- this prevents the constant setter from being set to inf
     if result == math.huge then
