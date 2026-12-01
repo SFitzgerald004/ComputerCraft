@@ -44,7 +44,7 @@ local state = {
     ]]
     -- control
     mode = "DISARMED",
-    constant = 1,
+    constant = 28.19,
     hoverRPM = 0,
     cmdRPM = 0,
     -- timing / health
@@ -90,10 +90,9 @@ local function mode(switch, rising)
             state.mode = "FAILSAFE"
             return
         end
-        state.constant = hardware.calibrateThrustConstant(state.balloon_lift, state.pressure, state.propellerRPM)
 
         -- there is an issue somewhere here, it is like after the value is set it exits the entire loop
-        if math.abs(state.ver_velocity) < 0.1 then
+        if math.abs(state.ver_velocity) < 0.5 then
             state.steadyTime = state.steadyTime + state.dt
         else
             state.steadyTime = 0
@@ -102,14 +101,19 @@ local function mode(switch, rising)
         if state.steadyTime >= 1 and state.propellerRPM > 10 then
             local c_now = hardware.calibrateThrustConstant(state.balloon_lift, state.pressure, state.propellerRPM)
             -- validate
-            state.constant = state.constant + 0.02 * (c_now - state.constant)
+            if c_now == c_now and c_now > 0 then
+                state.constant = state.constant + 0.02 * (c_now - state.constant)
+            end
         end
-        
-        if state.steadyTime >= 1 then
-            state.hoverRPM = hardware.findHoverRPM(state.balloon_lift, state.pressure, state.constant)
-            hardware.setRPM(state.hoverRPM)    
+
+        state.hoverRPM = hardware.findHoverRPM(state.balloon_lift, state.pressure, state.constant)
+
+        if state.balloon_lift > 700 then
+            hardware.setRPM(-state.hoverRPM) -- this sets the actual speed, needs to stay negative for correct direction
+        else
+            hardware.setRPM(-1)
         end
-        
+
         state.cmdRPM = state.hoverRPM
     end
 end
