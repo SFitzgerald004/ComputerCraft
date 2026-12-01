@@ -44,7 +44,7 @@ local state = {
     ]]
     -- control
     mode = "DISARMED",
-    constant = 28.19,
+    constant = 0,
     hoverRPM = 0,
     cmdRPM = 0,
     -- timing / health
@@ -93,8 +93,17 @@ local function mode(switch, rising)
         state.constant = hardware.calibrateThrustConstant(state.balloon_lift, state.pressure, state.hoverRPM)
 
         -- there is an issue somewhere here, it is like after the value is set it exits the entire loop
-        state.hoverRPM = hardware.findHoverRPM(state.balloon_lift, state.pressure, state.constant)
-        hardware.setRPM(state.hoverRPM)
+        if math.abs(state.ver_velocity) < 0.1 then
+            state.steadyTime = state.steadyTime + state.dt
+        else
+            state.steadyTime = 0
+        end
+        
+        if steadyTime >= 1 then
+            state.hoverRPM = hardware.findHoverRPM(state.balloon_lift, state.pressure, state.constant)
+            hardware.setRPM(state.hoverRPM)    
+        end
+        
         state.cmdRPM = state.hoverRPM
     end
 end
@@ -104,7 +113,7 @@ local last_switch = redstone.getInput("bottom")
 local last = os.clock()
 
 while true do
-    local tick_timer = os.startTimer(0.05)
+    -- local tick_timer = os.startTimer(0.05)
 
     local now = os.clock()
 
@@ -142,6 +151,7 @@ while true do
     print("state.constant: " .. state.constant)
     print("state.hoverRPM: " .. state.hoverRPM)
     print("state.cmdRPM: " .. state.cmdRPM)
+    print() -- empty print to make it more readable
 
     -- reset last armed position
     last_switch = armed
@@ -155,7 +165,10 @@ while true do
     end
     
 
-    repeat -- prevents loop from breaking
-        local _, id = os.pullEvent("timer")
-    until id == tick_timer
+    -- repeat -- prevents loop from breaking
+    --     local _, id = os.pullEvent("timer")
+    -- until id == tick_timer
+    if os.clock() - now < 0.05 then
+        sleep(0.05)
+    end
 end
