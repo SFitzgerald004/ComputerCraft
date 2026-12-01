@@ -125,7 +125,14 @@ end
 
 function hardware.findHoverRPM(balloon_lift, air_pressure, constant)
     local ship_weight = MASS * GRAVITY
-    return (ship_weight - balloon_lift) / (constant * air_pressure)
+    local result = (ship_weight - balloon_lift) / (constant * air_pressure)
+
+    -- this prevents the constant setter from being set to inf
+    if result == math.huge then
+        result = 0
+    end
+
+    return result
 end
 
 return hardware
