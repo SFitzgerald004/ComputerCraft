@@ -90,7 +90,7 @@ local function mode(switch, rising)
             state.mode = "FAILSAFE"
             return
         end
-        state.constant = hardware.calibrateThrustConstant(state.balloon_lift, state.pressure, state.hoverRPM)
+        state.constant = hardware.calibrateThrustConstant(state.balloon_lift, state.pressure, state.propellerRPM)
 
         -- there is an issue somewhere here, it is like after the value is set it exits the entire loop
         if math.abs(state.ver_velocity) < 0.1 then
@@ -99,7 +99,7 @@ local function mode(switch, rising)
             state.steadyTime = 0
         end
         
-        if steadyTime >= 1 then
+        if state.steadyTime >= 1 then
             state.hoverRPM = hardware.findHoverRPM(state.balloon_lift, state.pressure, state.constant)
             hardware.setRPM(state.hoverRPM)    
         end
@@ -145,6 +145,8 @@ while true do
     print("state.hz: " .. state.hz)
     print("state.dt: " .. state.dt)
     print("state.mode: " .. state.mode)
+    print("state.steadyTime: " .. state.steadyTime)
+    print("state.ver_velocity: " .. state.ver_velocity)
     print("========== HOVER SETTERS ==========")
     print("state.balloon_lift: " .. state.balloon_lift)
     print("state.pressure: " .. state.pressure)
