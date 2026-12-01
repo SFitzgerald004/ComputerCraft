@@ -44,7 +44,7 @@ local state = {
     ]]
     -- control
     mode = "DISARMED",
-    constant = 0,
+    constant = 1,
     hoverRPM = 0,
     cmdRPM = 0,
     -- timing / health
@@ -97,6 +97,12 @@ local function mode(switch, rising)
             state.steadyTime = state.steadyTime + state.dt
         else
             state.steadyTime = 0
+        end
+
+        if state.steadyTime >= 1 and state.propellerRPM > 10 then
+            local c_now = hardware.calibrateThrustConstant(state.balloon_lift, state.pressure, state.propellerRPM)
+            -- validate
+            state.constant = state.constant + 0.02 * (c_now - state.constant)
         end
         
         if state.steadyTime >= 1 then
