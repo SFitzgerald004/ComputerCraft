@@ -90,8 +90,9 @@ local function mode(switch, rising)
             state.mode = "FAILSAFE"
             return
         end
+        state.constant = hardware.calibrateThrustConstant(state.balloon_lift, state.pressure, state.hoverRPM)
 
-
+        -- there is an issue somewhere here, it is like after the value is set it exits the entire loop
         state.hoverRPM = hardware.findHoverRPM(state.balloon_lift, state.pressure, state.constant)
         hardware.setRPM(state.hoverRPM)
         state.cmdRPM = state.hoverRPM
